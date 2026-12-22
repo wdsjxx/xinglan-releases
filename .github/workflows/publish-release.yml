@@ -14,13 +14,15 @@ jobs:
         run: |
           set -e
           mkdir -p assets
-          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.5.0.exe "https://aka.doubaocdn.com/s/XVkVxVSM1t"
-          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.5.0.exe.blockmap "https://aka.doubaocdn.com/s/Y0UfDgZv1p"
-          curl -fL --retry 5 --retry-delay 3 -o assets/latest.yml "https://aka.doubaocdn.com/s/t8ravs3XNq"
-          curl -fL --retry 5 --retry-delay 3 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/2C0YUPUfFR"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.5.0.exe "https://aka.doubaocdn.com/s/XVkVxVSM1t"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/AI-Setup-4.5.0.exe.blockmap "https://aka.doubaocdn.com/s/Y0UfDgZv1p"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/t8ravs3XNq"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/2C0YUPUfFR"
+          ls -l assets
           test "$(stat -c%s 'assets/AI-Setup-4.5.0.exe')" = "90039210"
           test "$(stat -c%s 'assets/AI-Setup-4.5.0.exe.blockmap')" = "94696"
           test "$(stat -c%s 'assets/latest.yml')" = "332"
+          test "$(stat -c%s 'assets/SHA256SUMS.txt')" = "366"
           echo "45af30e7c34f5b50e6d50b798e1ca060b06afaf6ac7117c935823a5a375c52e8  assets/AI-Setup-4.5.0.exe" | sha256sum -c -
           echo "2c1034ef77398a119f63d4c1a05f8922121be4e216bd290d623e5dff095d189e  assets/AI-Setup-4.5.0.exe.blockmap" | sha256sum -c -
           echo "5dd45e4472d854715c36a2593c0c83bd8d519d64468c22efb1bdc02af9e400d9  assets/latest.yml" | sha256sum -c -
