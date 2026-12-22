@@ -1,0 +1,22 @@
+name: Publish release assets
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-release.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release assets
+        run: |
+          mkdir -p assets
+          curl -fsSL -o /tmp/release-4.3.7.zip "https://litter.catbox.moe/rwr6kb.zip"
+          unzip -o /tmp/release-4.3.7.zip -d assets
+          ls -lh assets
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v4.3.7 assets/* --repo "${{ github.repository }}" --title "星澜AI v4.3.7 正式版" --latest --notes "星澜AI 正式版 v4.3.7。仅提供正式版安装包；开发版不对外开放。"
