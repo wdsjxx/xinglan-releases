@@ -42,3 +42,4 @@ jobs:
           echo "$names" | grep -qx 'latest.yml'
           ! echo "$names" | grep -q 'piece'
           echo "OK"
+          # release verified
