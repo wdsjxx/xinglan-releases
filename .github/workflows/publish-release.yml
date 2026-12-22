@@ -10,36 +10,44 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Sync update metadata and verify release
+      - name: Reassemble v4.4.0 installer
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
+          mkdir -p pieces assets
+          for i in $(seq -w 1 18); do
+            gh release download v4.4.0 --repo "$GITHUB_REPOSITORY" --pattern "release-4.4.0.piece$i" --dir pieces
+          done
+          cat pieces/release-4.4.0.piece{01..18} > "assets/AI-Setup-4.4.0.exe"
+          test "$(stat -c%s 'assets/AI-Setup-4.4.0.exe')" = "89773882"
+          echo "dfc6d061fd8003f8255be28d0b1ad6000a00e763df5da7dfbcbe0476c1af6428  assets/AI-Setup-4.4.0.exe" | sha256sum -c -
+          gh release download v4.4.0 --repo "$GITHUB_REPOSITORY" --pattern "AI-Setup-4.4.0.exe.blockmap" --dir assets
+          ls -lh assets
+      - name: Upload, sync checksums and clean up assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release upload v4.4.0 "assets/AI-Setup-4.4.0.exe" "assets/AI-Setup-4.4.0.exe.blockmap" --repo "$GITHUB_REPOSITORY" --clobber
+          for i in $(seq -w 1 18); do
+            gh release delete-asset v4.4.0 "release-4.4.0.piece$i" --repo "$GITHUB_REPOSITORY" -y
+          done
           mkdir -p meta
-          cat > meta/latest.yml <<'EOF'
-          version: 4.3.7
-          files:
-            - url: AI-Setup-4.3.7.exe
-              sha512: FkXhDSI+VNTjapSwwUM7YYo+oDjwXgixiEIdfYGPRCt291SdKT/b1K5vHoZJv37GF01BGsuBVhOT8sTAnyooeQ==
-              size: 89693502
-          path: AI-Setup-4.3.7.exe
-          sha512: FkXhDSI+VNTjapSwwUM7YYo+oDjwXgixiEIdfYGPRCt291SdKT/b1K5vHoZJv37GF01BGsuBVhOT8sTAnyooeQ==
-          releaseDate: '2026-12-22T02:07:24.024Z'
-          EOF
-          sed -i 's/^          //' meta/latest.yml
           cat > meta/SHA256SUMS.txt <<'EOF'
-          2eca8bcfc9bf1fd2d9af849b462e13bb62d7927b27cb01ab4fbdd02f76825396  AI-Setup-4.3.7.exe
-          124f88596913e6e4cd1e78d513653b4f31d758c8d5d71f7a168e8727becf1a44  AI-Setup-4.3.7.exe.blockmap
-          9220153fdab389160df9fd25f34250707ea098b5d7f46c431aece3e37ba1e867  latest.yml
+          dfc6d061fd8003f8255be28d0b1ad6000a00e763df5da7dfbcbe0476c1af6428  AI-Setup-4.4.0.exe
+          b41300b4151536639e1eba336d5f47974d70b299802d4108fc4e93e994cbf69e  AI-Setup-4.4.0.exe.blockmap
+          f41e2e22960dddd20458b10bc08c2b1e95f767350964c5d231d357572caa1301  latest.yml
+          900f5fa1681d6b3a01081a908117ddb7dc3d9808a2bb7370bd0f881cba93f972  win-unpacked/resources/app.asar
           EOF
           sed -i 's/^          //' meta/SHA256SUMS.txt
-          gh release upload v4.3.7 meta/latest.yml meta/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
-          names=$(gh release view v4.3.7 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          gh release upload v4.4.0 meta/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          names=$(gh release view v4.4.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
           echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.3.7.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.3.7.exe.blockmap'
+          echo "$names" | grep -qx 'AI-Setup-4.4.0.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.4.0.exe.blockmap'
           echo "$names" | grep -qx 'latest.yml'
+          echo "$names" | grep -qx 'SHA256SUMS.txt'
           ! echo "$names" | grep -q 'piece'
           echo "OK"
-          # release verified
