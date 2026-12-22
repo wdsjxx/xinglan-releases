@@ -1,4 +1,4 @@
-name: Publish release assets
+name: Verify release assets
 on:
   push:
     paths:
@@ -10,30 +10,35 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Reassemble release installer
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p pieces assets
-          for i in $(seq -w 1 18); do
-            gh release download v4.3.7 --repo "$GITHUB_REPOSITORY" --pattern "release-4.3.7.piece$i" --dir pieces
-          done
-          cat pieces/release-4.3.7.piece{01..18} > "assets/星澜AI-Setup-4.3.7.exe"
-          test "$(stat -c%s 'assets/星澜AI-Setup-4.3.7.exe')" = "89693502"
-          echo "2eca8bcfc9bf1fd2d9af849b462e13bb62d7927b27cb01ab4fbdd02f76825396  assets/星澜AI-Setup-4.3.7.exe" | sha256sum -c -
-          gh release download v4.3.7 --repo "$GITHUB_REPOSITORY" --pattern "AI-Setup-4.3.7.exe.blockmap" --dir assets
-          mv "assets/AI-Setup-4.3.7.exe.blockmap" "assets/星澜AI-Setup-4.3.7.exe.blockmap"
-          ls -lh assets
-      - name: Upload and clean up assets
+      - name: Sync update metadata and verify release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          gh release upload v4.3.7 "assets/星澜AI-Setup-4.3.7.exe" "assets/星澜AI-Setup-4.3.7.exe.blockmap" --repo "$GITHUB_REPOSITORY" --clobber
-          gh release delete-asset v4.3.7 "AI-Setup-4.3.7.exe.blockmap" --repo "$GITHUB_REPOSITORY" -y
-          for i in $(seq -w 1 18); do
-            gh release delete-asset v4.3.7 "release-4.3.7.piece$i" --repo "$GITHUB_REPOSITORY" -y
-          done
-          gh release edit v4.3.7 --repo "$GITHUB_REPOSITORY" --title "星澜AI v4.3.7 正式版" --latest --notes "星澜AI 正式版 v4.3.7。仅提供正式版安装包；开发版不对外开放。"
+          mkdir -p meta
+          cat > meta/latest.yml <<'EOF'
+          version: 4.3.7
+          files:
+            - url: AI-Setup-4.3.7.exe
+              sha512: FkXhDSI+VNTjapSwwUM7YYo+oDjwXgixiEIdfYGPRCt291SdKT/b1K5vHoZJv37GF01BGsuBVhOT8sTAnyooeQ==
+              size: 89693502
+          path: AI-Setup-4.3.7.exe
+          sha512: FkXhDSI+VNTjapSwwUM7YYo+oDjwXgixiEIdfYGPRCt291SdKT/b1K5vHoZJv37GF01BGsuBVhOT8sTAnyooeQ==
+          releaseDate: '2026-12-22T02:07:24.024Z'
+          EOF
+          sed -i 's/^          //' meta/latest.yml
+          cat > meta/SHA256SUMS.txt <<'EOF'
+          2eca8bcfc9bf1fd2d9af849b462e13bb62d7927b27cb01ab4fbdd02f76825396  AI-Setup-4.3.7.exe
+          124f88596913e6e4cd1e78d513653b4f31d758c8d5d71f7a168e8727becf1a44  AI-Setup-4.3.7.exe.blockmap
+          9220153fdab389160df9fd25f34250707ea098b5d7f46c431aece3e37ba1e867  latest.yml
+          EOF
+          sed -i 's/^          //' meta/SHA256SUMS.txt
+          gh release upload v4.3.7 meta/latest.yml meta/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          names=$(gh release view v4.3.7 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
-          gh release view v4.3.7 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          echo "$names"
+          echo "$names" | grep -qx 'AI-Setup-4.3.7.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.3.7.exe.blockmap'
+          echo "$names" | grep -qx 'latest.yml'
+          ! echo "$names" | grep -q 'piece'
+          echo "OK"
