@@ -1,4 +1,4 @@
-name: Verify release assets
+name: Publish v4.4.2 release
 on:
   push:
     paths:
@@ -10,44 +10,45 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Reassemble v4.4.1 installer
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download and verify v4.4.2 assets
         run: |
           set -e
-          mkdir -p pieces assets
-          for i in $(seq -w 1 18); do
-            gh release download v4.4.1 --repo "$GITHUB_REPOSITORY" --pattern "release-4.4.1.piece$i" --dir pieces
-          done
-          cat pieces/release-4.4.1.piece{01..18} > "assets/AI-Setup-4.4.1.exe"
-          test "$(stat -c%s 'assets/AI-Setup-4.4.1.exe')" = "89777958"
-          echo "d55fd5564bb768ce1231eeb856ba1e2c613644af8d7ed75f308328aaf6d82351  assets/AI-Setup-4.4.1.exe" | sha256sum -c -
-          gh release download v4.4.1 --repo "$GITHUB_REPOSITORY" --pattern "AI-Setup-4.4.1.exe.blockmap" --dir assets
+          mkdir -p assets
+          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.4.2.exe "https://aka.doubaocdn.com/s/yrKcLW8UAI"
+          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.4.2.exe.blockmap "https://aka.doubaocdn.com/s/WvDqjIavyT"
+          curl -fL --retry 5 --retry-delay 3 -o assets/latest.yml "https://aka.doubaocdn.com/s/1nvkn08uVg"
+          curl -fL --retry 5 --retry-delay 3 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/e9U4JTSFh2"
+          test "$(stat -c%s 'assets/AI-Setup-4.4.2.exe')" = "89777127"
+          test "$(stat -c%s 'assets/AI-Setup-4.4.2.exe.blockmap')" = "94610"
+          echo "934b16e5d123cc2adf5f8be58a864890cac29c1bd6c1d23ae418e32cdc8c6511  assets/AI-Setup-4.4.2.exe" | sha256sum -c -
+          echo "ff631a9cc945876e6f2f07b7c979f41dd07ea43e7ec3c8a2af29c836f127c6cc  assets/AI-Setup-4.4.2.exe.blockmap" | sha256sum -c -
+          echo "494e11ae8d255e71b744eea12af98059755ec53aafb6bf203008ca63a3264002  assets/latest.yml" | sha256sum -c -
           ls -lh assets
-      - name: Upload, sync checksums and clean up assets
+      - name: Publish GitHub Release v4.4.2
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          gh release upload v4.4.1 "assets/AI-Setup-4.4.1.exe" "assets/AI-Setup-4.4.1.exe.blockmap" --repo "$GITHUB_REPOSITORY" --clobber
-          for i in $(seq -w 1 18); do
-            gh release delete-asset v4.4.1 "release-4.4.1.piece$i" --repo "$GITHUB_REPOSITORY" -y
-          done
-          mkdir -p meta
-          cat > meta/SHA256SUMS.txt <<'EOF'
-          d55fd5564bb768ce1231eeb856ba1e2c613644af8d7ed75f308328aaf6d82351  AI-Setup-4.4.1.exe
-          1c43f6df51a414e00e26f7e3d15547299f185a78428b3c571dd799cec9148c03  AI-Setup-4.4.1.exe.blockmap
-          c684377e5653e1e6146015f204349afc6cc9743d872d43bdf3f291f80aa613ad  latest.yml
-          86888b19072d5ea5252b09da86bc1f12de29f4940ca9cd30282076d2a6e26bf2  win-unpacked/resources/app.asar
+          cat > notes.md <<'EOF'
+          ## 本次更新
+          - 无限画布顶部「故事板 / 工作流」双模式切换已合并为统一无限画布：不再切换模式，旧画布数据自动按统一模式加载，悬停或选中节点即可看到左右连接点与加号。
+          - 参考 LibTV 优化节点右侧加号交互：点击后直接列出可引用生成的下游节点类型与画布已有节点，选择后自动新建/连接并选中新节点；节点左侧加号可直接添加上游或选择已有上游。
+          - 选中镜头卡 / 图片生成卡 / 提示词节点时，底部自动展开完整提示词输入并同步该节点已有提示词与参数；点击空白或连线才收起，再次点击节点会重新展开。
+          - 通过右侧加号新建的下游节点会自动选中，并在底部展开提示词输入；输入中的提示词可直接提交生成并回填卡片。
+          - 保留 v4.4.1 的节点删除保护：正在生成、排队或被下游使用的节点不可删除。
+          ## 验证
+          - 开发版与正式版安装包已重新构建并校验（v4.4.2）。
+          - 开发版（最坏情况：含「在线监控」导航项）UI 布局巡检通过：顶栏 7 个宽度、画布页 4 组窗口尺寸 59 个可见控件，无裁切、无超出画面、无遮挡点不到。
+          - 本版本仅包含正式版安装包与更新清单；开发版仅本地构建，不对外开放。
           EOF
-          sed -i 's/^          //' meta/SHA256SUMS.txt
-          gh release upload v4.4.1 meta/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
-          names=$(gh release view v4.4.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          gh release create v4.4.2 assets/AI-Setup-4.4.2.exe assets/AI-Setup-4.4.2.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.4.2 正式版" --notes-file notes.md --latest
+          names=$(gh release view v4.4.2 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
           echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.4.1.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.4.1.exe.blockmap'
+          echo "$names" | grep -qx 'AI-Setup-4.4.2.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.4.2.exe.blockmap'
           echo "$names" | grep -qx 'latest.yml'
           echo "$names" | grep -qx 'SHA256SUMS.txt'
           ! echo "$names" | grep -q 'piece'
+          gh release view v4.4.2 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
           echo "OK"
