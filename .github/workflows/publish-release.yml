@@ -1,4 +1,4 @@
-name: Publish v4.4.2 release
+name: Publish v4.5.0 release
 on:
   push:
     paths:
@@ -10,45 +10,48 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and verify v4.4.2 assets
+      - name: Download and verify v4.5.0 assets
         run: |
           set -e
           mkdir -p assets
-          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.4.2.exe "https://aka.doubaocdn.com/s/yrKcLW8UAI"
-          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.4.2.exe.blockmap "https://aka.doubaocdn.com/s/WvDqjIavyT"
-          curl -fL --retry 5 --retry-delay 3 -o assets/latest.yml "https://aka.doubaocdn.com/s/1nvkn08uVg"
-          curl -fL --retry 5 --retry-delay 3 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/e9U4JTSFh2"
-          test "$(stat -c%s 'assets/AI-Setup-4.4.2.exe')" = "89777127"
-          test "$(stat -c%s 'assets/AI-Setup-4.4.2.exe.blockmap')" = "94610"
-          echo "934b16e5d123cc2adf5f8be58a864890cac29c1bd6c1d23ae418e32cdc8c6511  assets/AI-Setup-4.4.2.exe" | sha256sum -c -
-          echo "ff631a9cc945876e6f2f07b7c979f41dd07ea43e7ec3c8a2af29c836f127c6cc  assets/AI-Setup-4.4.2.exe.blockmap" | sha256sum -c -
-          echo "494e11ae8d255e71b744eea12af98059755ec53aafb6bf203008ca63a3264002  assets/latest.yml" | sha256sum -c -
+          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.5.0.exe "https://aka.doubaocdn.com/s/XVkVxVSM1t"
+          curl -fL --retry 5 --retry-delay 3 -o assets/AI-Setup-4.5.0.exe.blockmap "https://aka.doubaocdn.com/s/Y0UfDgZv1p"
+          curl -fL --retry 5 --retry-delay 3 -o assets/latest.yml "https://aka.doubaocdn.com/s/t8ravs3XNq"
+          curl -fL --retry 5 --retry-delay 3 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/2C0YUPUfFR"
+          test "$(stat -c%s 'assets/AI-Setup-4.5.0.exe')" = "90039210"
+          test "$(stat -c%s 'assets/AI-Setup-4.5.0.exe.blockmap')" = "94696"
+          test "$(stat -c%s 'assets/latest.yml')" = "332"
+          echo "45af30e7c34f5b50e6d50b798e1ca060b06afaf6ac7117c935823a5a375c52e8  assets/AI-Setup-4.5.0.exe" | sha256sum -c -
+          echo "2c1034ef77398a119f63d4c1a05f8922121be4e216bd290d623e5dff095d189e  assets/AI-Setup-4.5.0.exe.blockmap" | sha256sum -c -
+          echo "5dd45e4472d854715c36a2593c0c83bd8d519d64468c22efb1bdc02af9e400d9  assets/latest.yml" | sha256sum -c -
+          echo "c8644186a15ff7239df48c6b0fdca1c7810223bea6e0f3dadc20e8669e06c3db  assets/SHA256SUMS.txt" | sha256sum -c -
           ls -lh assets
-      - name: Publish GitHub Release v4.4.2
+      - name: Publish GitHub Release v4.5.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           cat > notes.md <<'EOF'
-          ## 本次更新
-          - 无限画布顶部「故事板 / 工作流」双模式切换已合并为统一无限画布：不再切换模式，旧画布数据自动按统一模式加载，悬停或选中节点即可看到左右连接点与加号。
-          - 参考 LibTV 优化节点右侧加号交互：点击后直接列出可引用生成的下游节点类型与画布已有节点，选择后自动新建/连接并选中新节点；节点左侧加号可直接添加上游或选择已有上游。
-          - 选中镜头卡 / 图片生成卡 / 提示词节点时，底部自动展开完整提示词输入并同步该节点已有提示词与参数；点击空白或连线才收起，再次点击节点会重新展开。
-          - 通过右侧加号新建的下游节点会自动选中，并在底部展开提示词输入；输入中的提示词可直接提交生成并回填卡片。
-          - 保留 v4.4.1 的节点删除保护：正在生成、排队或被下游使用的节点不可删除。
+          ## 本次更新（v4.5.0）
+          - 星海工坊 / 全局悬浮 / 无限画布右侧新增「创作 Agent」：接入 OpenAI GPT、Google Gemini、Anthropic Claude、DeepSeek、xAI Grok、Mistral、Groq、通义千问、智谱、Kimi、OpenRouter、Ollama 等对话模型，一句话自动搭画布、拆剧本、生成视频与图片。
+          - 新增网页 / 分享页读取：自动 HTTP 直抓，遇到 DeepSeek 分享页等需要 JavaScript 渲染的页面自动用内置浏览器渲染读取，实测可读取完整分镜剧本。
+          - 新增「剧本链接拆解 + 素材入库」流程：拆解角色 / 场景 / 道具 / 分镜 → 建无限画布并自动连线 → 生成角色 / 场景参考设定图 → 完成后自动进入资源库与作品库，并标记「创作素材 · 角色设定 / 场景设定」。星海工坊可直接粘贴剧本链接使用。
+          - 新增可选外部桌面控制（默认关闭）：Agent 面板点击「桌面：关」确认开启后，可列窗口、聚焦窗口、打开 Blender / DaVinci / 浏览器等软件、快捷键、输入文字、鼠标点击 / 拖拽 / 滚动；可随时关闭。
+          - 模型仓新增国外对话与生成平台：OpenAI GPT Image / Sora、Google Imagen / Veo、Replicate、fal.ai、Luma Dream Machine 等；修复「已启用配置完整但未测试的模型不出现在选择器」以及从预设新增提供商保存不生效的问题。
+          - 画布生成器 UI 修复：图片生成卡只显示图片模型，生成器居中且抬高不压工具条，目标胶囊可点击切换回填 / 新建。
           ## 验证
-          - 开发版与正式版安装包已重新构建并校验（v4.4.2）。
-          - 开发版（最坏情况：含「在线监控」导航项）UI 布局巡检通过：顶栏 7 个宽度、画布页 4 组窗口尺寸 59 个可见控件，无裁切、无超出画面、无遮挡点不到。
+          - 开发版与正式版安装包均已重新构建并校验（v4.5.0）。
+          - 开发版（最坏情况：含「在线监控」9 个导航项）UI 布局巡检通过：顶栏 7 个宽度；19 个页面 × 4 组窗口尺寸全部通过。
           - 本版本仅包含正式版安装包与更新清单；开发版仅本地构建，不对外开放。
           EOF
-          gh release create v4.4.2 assets/AI-Setup-4.4.2.exe assets/AI-Setup-4.4.2.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.4.2 正式版" --notes-file notes.md --latest
-          names=$(gh release view v4.4.2 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          gh release create v4.5.0 assets/AI-Setup-4.5.0.exe assets/AI-Setup-4.5.0.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.0 正式版" --notes-file notes.md --latest
+          names=$(gh release view v4.5.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
           echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.4.2.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.4.2.exe.blockmap'
+          echo "$names" | grep -qx 'AI-Setup-4.5.0.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.5.0.exe.blockmap'
           echo "$names" | grep -qx 'latest.yml'
           echo "$names" | grep -qx 'SHA256SUMS.txt'
           ! echo "$names" | grep -q 'piece'
-          gh release view v4.4.2 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
+          gh release view v4.5.0 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
           echo "OK"
