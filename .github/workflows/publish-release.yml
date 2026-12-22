@@ -10,43 +10,43 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Reassemble v4.4.0 installer
+      - name: Reassemble v4.4.1 installer
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           mkdir -p pieces assets
           for i in $(seq -w 1 18); do
-            gh release download v4.4.0 --repo "$GITHUB_REPOSITORY" --pattern "release-4.4.0.piece$i" --dir pieces
+            gh release download v4.4.1 --repo "$GITHUB_REPOSITORY" --pattern "release-4.4.1.piece$i" --dir pieces
           done
-          cat pieces/release-4.4.0.piece{01..18} > "assets/AI-Setup-4.4.0.exe"
-          test "$(stat -c%s 'assets/AI-Setup-4.4.0.exe')" = "89773882"
-          echo "dfc6d061fd8003f8255be28d0b1ad6000a00e763df5da7dfbcbe0476c1af6428  assets/AI-Setup-4.4.0.exe" | sha256sum -c -
-          gh release download v4.4.0 --repo "$GITHUB_REPOSITORY" --pattern "AI-Setup-4.4.0.exe.blockmap" --dir assets
+          cat pieces/release-4.4.1.piece{01..18} > "assets/AI-Setup-4.4.1.exe"
+          test "$(stat -c%s 'assets/AI-Setup-4.4.1.exe')" = "89777958"
+          echo "d55fd5564bb768ce1231eeb856ba1e2c613644af8d7ed75f308328aaf6d82351  assets/AI-Setup-4.4.1.exe" | sha256sum -c -
+          gh release download v4.4.1 --repo "$GITHUB_REPOSITORY" --pattern "AI-Setup-4.4.1.exe.blockmap" --dir assets
           ls -lh assets
       - name: Upload, sync checksums and clean up assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          gh release upload v4.4.0 "assets/AI-Setup-4.4.0.exe" "assets/AI-Setup-4.4.0.exe.blockmap" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload v4.4.1 "assets/AI-Setup-4.4.1.exe" "assets/AI-Setup-4.4.1.exe.blockmap" --repo "$GITHUB_REPOSITORY" --clobber
           for i in $(seq -w 1 18); do
-            gh release delete-asset v4.4.0 "release-4.4.0.piece$i" --repo "$GITHUB_REPOSITORY" -y
+            gh release delete-asset v4.4.1 "release-4.4.1.piece$i" --repo "$GITHUB_REPOSITORY" -y
           done
           mkdir -p meta
           cat > meta/SHA256SUMS.txt <<'EOF'
-          dfc6d061fd8003f8255be28d0b1ad6000a00e763df5da7dfbcbe0476c1af6428  AI-Setup-4.4.0.exe
-          b41300b4151536639e1eba336d5f47974d70b299802d4108fc4e93e994cbf69e  AI-Setup-4.4.0.exe.blockmap
-          f41e2e22960dddd20458b10bc08c2b1e95f767350964c5d231d357572caa1301  latest.yml
-          900f5fa1681d6b3a01081a908117ddb7dc3d9808a2bb7370bd0f881cba93f972  win-unpacked/resources/app.asar
+          d55fd5564bb768ce1231eeb856ba1e2c613644af8d7ed75f308328aaf6d82351  AI-Setup-4.4.1.exe
+          1c43f6df51a414e00e26f7e3d15547299f185a78428b3c571dd799cec9148c03  AI-Setup-4.4.1.exe.blockmap
+          c684377e5653e1e6146015f204349afc6cc9743d872d43bdf3f291f80aa613ad  latest.yml
+          86888b19072d5ea5252b09da86bc1f12de29f4940ca9cd30282076d2a6e26bf2  win-unpacked/resources/app.asar
           EOF
           sed -i 's/^          //' meta/SHA256SUMS.txt
-          gh release upload v4.4.0 meta/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
-          names=$(gh release view v4.4.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          gh release upload v4.4.1 meta/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          names=$(gh release view v4.4.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
           echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.4.0.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.4.0.exe.blockmap'
+          echo "$names" | grep -qx 'AI-Setup-4.4.1.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.4.1.exe.blockmap'
           echo "$names" | grep -qx 'latest.yml'
           echo "$names" | grep -qx 'SHA256SUMS.txt'
           ! echo "$names" | grep -q 'piece'
