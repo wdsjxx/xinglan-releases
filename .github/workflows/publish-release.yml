@@ -1,4 +1,4 @@
-name: Publish v4.5.0 release
+name: Publish v4.5.1 release
 on:
   push:
     paths:
@@ -10,50 +10,49 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and verify v4.5.0 assets
+      - name: Download and verify v4.5.1 assets
         run: |
           set -e
           mkdir -p assets
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.5.0.exe "https://aka.doubaocdn.com/s/XVkVxVSM1t"
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/AI-Setup-4.5.0.exe.blockmap "https://aka.doubaocdn.com/s/Y0UfDgZv1p"
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/t8ravs3XNq"
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/2C0YUPUfFR"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.5.1.exe "https://aka.doubaocdn.com/s/pH2Dj2zKDK"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/AI-Setup-4.5.1.exe.blockmap "https://aka.doubaocdn.com/s/CtuoIzU98Y"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/p3dmWYjGTp"
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/79qv2yh8Wi"
           ls -l assets
-          test "$(stat -c%s 'assets/AI-Setup-4.5.0.exe')" = "90039210"
-          test "$(stat -c%s 'assets/AI-Setup-4.5.0.exe.blockmap')" = "94696"
+          test "$(stat -c%s 'assets/AI-Setup-4.5.1.exe')" = "90071829"
+          test "$(stat -c%s 'assets/AI-Setup-4.5.1.exe.blockmap')" = "94696"
           test "$(stat -c%s 'assets/latest.yml')" = "332"
           test "$(stat -c%s 'assets/SHA256SUMS.txt')" = "366"
-          echo "45af30e7c34f5b50e6d50b798e1ca060b06afaf6ac7117c935823a5a375c52e8  assets/AI-Setup-4.5.0.exe" | sha256sum -c -
-          echo "2c1034ef77398a119f63d4c1a05f8922121be4e216bd290d623e5dff095d189e  assets/AI-Setup-4.5.0.exe.blockmap" | sha256sum -c -
-          echo "5dd45e4472d854715c36a2593c0c83bd8d519d64468c22efb1bdc02af9e400d9  assets/latest.yml" | sha256sum -c -
-          echo "c8644186a15ff7239df48c6b0fdca1c7810223bea6e0f3dadc20e8669e06c3db  assets/SHA256SUMS.txt" | sha256sum -c -
+          echo "632e9db9d77f82fbdb2c3a6dbc713edc5d38830ad7e3283bcdf9237185c2f6d6  assets/AI-Setup-4.5.1.exe" | sha256sum -c -
+          echo "df545456495ddfd174674f69a1b3faf86c4ab5b40044025291fe618e5693af18  assets/AI-Setup-4.5.1.exe.blockmap" | sha256sum -c -
+          echo "16ffbf581a82821671c9f25e93a140c559a51dc98ea94a1104505895a7c256b7  assets/latest.yml" | sha256sum -c -
+          echo "6e35d33591f9600c8bf6ce98f5d653ed46886773b43314bfd37157b82ac19f3b  assets/SHA256SUMS.txt" | sha256sum -c -
           ls -lh assets
-      - name: Publish GitHub Release v4.5.0
+      - name: Publish GitHub Release v4.5.1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           cat > notes.md <<'EOF'
-          ## 本次更新（v4.5.0）
-          - 星海工坊 / 全局悬浮 / 无限画布右侧新增「创作 Agent」：接入 OpenAI GPT、Google Gemini、Anthropic Claude、DeepSeek、xAI Grok、Mistral、Groq、通义千问、智谱、Kimi、OpenRouter、Ollama 等对话模型，一句话自动搭画布、拆剧本、生成视频与图片。
-          - 新增网页 / 分享页读取：自动 HTTP 直抓，遇到 DeepSeek 分享页等需要 JavaScript 渲染的页面自动用内置浏览器渲染读取，实测可读取完整分镜剧本。
-          - 新增「剧本链接拆解 + 素材入库」流程：拆解角色 / 场景 / 道具 / 分镜 → 建无限画布并自动连线 → 生成角色 / 场景参考设定图 → 完成后自动进入资源库与作品库，并标记「创作素材 · 角色设定 / 场景设定」。星海工坊可直接粘贴剧本链接使用。
-          - 新增可选外部桌面控制（默认关闭）：Agent 面板点击「桌面：关」确认开启后，可列窗口、聚焦窗口、打开 Blender / DaVinci / 浏览器等软件、快捷键、输入文字、鼠标点击 / 拖拽 / 滚动；可随时关闭。
-          - 模型仓新增国外对话与生成平台：OpenAI GPT Image / Sora、Google Imagen / Veo、Replicate、fal.ai、Luma Dream Machine 等；修复「已启用配置完整但未测试的模型不出现在选择器」以及从预设新增提供商保存不生效的问题。
-          - 画布生成器 UI 修复：图片生成卡只显示图片模型，生成器居中且抬高不压工具条，目标胶囊可点击切换回填 / 新建。
+          ## 本次更新（v4.5.1）
+          - 模型仓 → 在线更新：tela 引擎支持「一键更新到官方最新版」：约 583MB 官方安装包多连接下载 / 断点续传，SHA-256 校验后解压自检，停止旧引擎并替换 runtime\tela；旧版自动备份，失败自动回滚，异常中断后启动自动恢复。
+          - 引擎更新界面新增实时进度、下载速度、取消下载与继续更新；检测到任务正在生成或排队时会阻止更新，避免中断生成。
+          - 在线检查模型更新：6 个模型仓库改为同时检查，减少串行等待超时；单个仓库失败自动回退旧缓存结果；tela 引擎提示补充安装包大小与校验信息。
+          - 修复创作 Agent 面板右上角关闭按钮 X 点击无反应的问题，同时支持 Esc 关闭。
           ## 验证
-          - 开发版与正式版安装包均已重新构建并校验（v4.5.0）。
-          - 开发版（最坏情况：含「在线监控」9 个导航项）UI 布局巡检通过：顶栏 7 个宽度；19 个页面 × 4 组窗口尺寸全部通过。
+          - 开发版与正式版安装包均已重新构建并校验（v4.5.1）。
+          - 引擎在线更新已验证：下载/校验/续传复用、替换、失败回滚与启动恢复单元测试通过；隔离开发版实例实测「开始更新 → 取消 → 继续 → 完成」流程与版本刷新，布局无裁切。
+          - 真实在线检查 6 个模型仓库全部返回正常，官方最新 tela 安装包信息获取成功。
           - 本版本仅包含正式版安装包与更新清单；开发版仅本地构建，不对外开放。
           EOF
-          gh release create v4.5.0 assets/AI-Setup-4.5.0.exe assets/AI-Setup-4.5.0.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.0 正式版" --notes-file notes.md --latest
-          names=$(gh release view v4.5.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          gh release create v4.5.1 assets/AI-Setup-4.5.1.exe assets/AI-Setup-4.5.1.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.1 正式版" --notes-file notes.md --latest
+          names=$(gh release view v4.5.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
           echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.5.0.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.5.0.exe.blockmap'
+          echo "$names" | grep -qx 'AI-Setup-4.5.1.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.5.1.exe.blockmap'
           echo "$names" | grep -qx 'latest.yml'
           echo "$names" | grep -qx 'SHA256SUMS.txt'
           ! echo "$names" | grep -q 'piece'
-          gh release view v4.5.0 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
+          gh release view v4.5.1 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
           echo "OK"
