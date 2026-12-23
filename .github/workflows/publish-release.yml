@@ -28,7 +28,7 @@ jobs:
           echo "57018d1084d4dd0b0551cbb77786a7bc7e66b9f425b22da4c63279b677d76470  assets/latest.yml" | sha256sum -c -
           echo "1317b6f60c80675e4ea2c8cc629e9ee5dc4684d7e5f2a9709feafc32c6c76e0c  assets/SHA256SUMS.txt" | sha256sum -c -
           ls -lh assets
-      - name: Publish GitHub Release v4.5.3
+      - name: Publish or update GitHub Release v4.5.3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -45,14 +45,30 @@ jobs:
           - UI 布局巡检（开发版最坏情况，9 个导航项）：顶栏 1920/1680/1552/1440/1366/1280/1200 七个宽度全部 PASS；星海工坊页 4 组窗口尺寸 77 个可见交互控件无裁切、无超出画面、无遮挡点不到；配置要求弹窗在窗口内完整显示、列表可滚动。
           - 本版本仅包含正式版安装包与更新清单；开发版仅本地构建，不对外开放。
           EOF
-          gh release create v4.5.3 assets/AI-Setup-4.5.3.exe assets/AI-Setup-4.5.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.3 正式版" --notes-file notes.md --latest
-          names=$(gh release view v4.5.3 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-          echo "=== final assets ==="
-          echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.5.3.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.5.3.exe.blockmap'
-          echo "$names" | grep -qx 'latest.yml'
-          echo "$names" | grep -qx 'SHA256SUMS.txt'
-          ! echo "$names" | grep -q 'piece'
-          gh release view v4.5.3 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
-          echo "OK"
+          if gh release view v4.5.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v4.5.3 assets/AI-Setup-4.5.3.exe assets/AI-Setup-4.5.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v4.5.3 assets/AI-Setup-4.5.3.exe assets/AI-Setup-4.5.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.3 正式版" --notes-file notes.md --latest
+          fi
+          gh release edit v4.5.3 --repo "$GITHUB_REPOSITORY" --title "星澜AI v4.5.3 正式版" --notes-file notes.md --latest
+      - name: Verify release assets and Latest status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v4.5.3" -o release.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" -o latest.json
+          python3 - <<'PY'
+          import json
+          rel = json.load(open('release.json'))
+          latest = json.load(open('latest.json'))
+          expected = {'AI-Setup-4.5.3.exe': 90095376, 'AI-Setup-4.5.3.exe.blockmap': 94594, 'latest.yml': 332, 'SHA256SUMS.txt': 366}
+          assets = {a['name']: a['size'] for a in rel['assets']}
+          print('assets:', assets)
+          for name, size in expected.items():
+              assert assets.get(name) == size, f'{name} missing or wrong size: {assets.get(name)} != {size}'
+          assert not any('piece' in name.lower() for name in assets), assets
+          assert latest.get('tag_name') == 'v4.5.3', latest.get('tag_name')
+          print('Latest:', latest.get('tag_name'), latest.get('html_url'))
+          print('verified release assets')
+          PY
