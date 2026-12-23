@@ -1,4 +1,4 @@
-name: Publish v4.5.3 release
+name: Publish v4.6.3 release
 on:
   push:
     paths:
@@ -10,65 +10,66 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and verify v4.5.3 assets
+      - name: Download and verify v4.6.3 assets
         run: |
           set -e
           mkdir -p assets
-          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.5.3.exe "https://aka.doubaocdn.com/s/hbHOYncRqJ"
-          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 180 -o assets/AI-Setup-4.5.3.exe.blockmap "https://aka.doubaocdn.com/s/CdnUFUzLEy"
-          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/KIRBGZ5PjH"
-          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/VusV2uDrxS"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.6.3.exe "https://aka.doubaocdn.com/s/vxi5RYRX6l"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 180 -o assets/AI-Setup-4.6.3.exe.blockmap "https://aka.doubaocdn.com/s/OBk9bI2tfn"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/cf8rfpjqjo"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/UELJ9GY3xp"
           ls -l assets
-          test "$(stat -c%s 'assets/AI-Setup-4.5.3.exe')" = "90095376"
-          test "$(stat -c%s 'assets/AI-Setup-4.5.3.exe.blockmap')" = "94594"
+          test "$(stat -c%s 'assets/AI-Setup-4.6.3.exe')" = "90219700"
+          test "$(stat -c%s 'assets/AI-Setup-4.6.3.exe.blockmap')" = "95104"
           test "$(stat -c%s 'assets/latest.yml')" = "332"
           test "$(stat -c%s 'assets/SHA256SUMS.txt')" = "366"
-          echo "eb5054e7ba16a4a9df34baab838aba2ac5d241f94b14c74343a3acae6703570f  assets/AI-Setup-4.5.3.exe" | sha256sum -c -
-          echo "1b1f27f791b9b4267323f11e30bb05f2c7d1966afd9b811d467725afc187ccc0  assets/AI-Setup-4.5.3.exe.blockmap" | sha256sum -c -
-          echo "57018d1084d4dd0b0551cbb77786a7bc7e66b9f425b22da4c63279b677d76470  assets/latest.yml" | sha256sum -c -
-          echo "1317b6f60c80675e4ea2c8cc629e9ee5dc4684d7e5f2a9709feafc32c6c76e0c  assets/SHA256SUMS.txt" | sha256sum -c -
+          echo "05089e1cfbe28eff7d1a5afc2147e555ce37b5bd3edb1b24bd27cff0c5a7b831  assets/AI-Setup-4.6.3.exe" | sha256sum -c -
+          echo "a37e99f4b6fd8080550be021429301049e219451c3699c90b564b949bc3754ef  assets/AI-Setup-4.6.3.exe.blockmap" | sha256sum -c -
+          echo "7b628deae0ad2f832e53245cc6b5c309e174df490f2c8ae096d65499a2eb75fe  assets/latest.yml" | sha256sum -c -
+          echo "e29d1a6dacda0350e687e8bf5784cfd5684cb522dcc7caa6af76f1f225a0b1a9  assets/SHA256SUMS.txt" | sha256sum -c -
           ls -lh assets
-      - name: Publish or update GitHub Release v4.5.3
+      - name: Publish or update GitHub Release v4.6.3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           cat > notes.md <<'EOF'
-          ## 本次更新（v4.5.3）
-          - 星海工坊新增「功能就绪 · 本机能做哪些」：按显卡 / tela 引擎 / 本地模型 / 云端模型实时判断 17 张卡片状态（本机可用 / 云端可用 / 部分可用 / 需配置 / 检测中），点击可看缺什么、怎么补，并可直接跳转「模型仓 → 在线」或「云端模型」。
-          - 未就绪不硬跑：剧情分镜、宫格故事、数字人、人物替换、Viggle AI 重绘等本地专属功能缺模型时，从首页进入先弹出配置说明与兼容性要求；对应页面生成按钮也加了同样检查。
-          - 视频技能离线草案：未配置对话模型时，「生成分镜草案」改用本地规则生成可编辑分镜（按主题/卖点/受众/时长拆分，不编造信息），再确认本地或云端生成；配置对话模型后仍优先用 AI 生成。
-          - 模型仓 → 在线更新：可更新计数与角标计入 tela 引擎；引擎更新按钮改为局部更新不再抖动；取消下载立即响应、保留下载进度并支持继续更新；修复分块下载停滞/取消后无响应。
-          - 兼容性说明：新建短剧/TVC/短视频、模板库、资源库/作品库/模型仓、Viggle 快速修复所有电脑可用；文生音画/首尾帧/参考生成/图片生成/视频技能可本地或云端；剧情分镜/宫格故事/数字人/人物替换/Viggle AI 重绘目前仅本地 NVIDIA 显卡 + 对应模型执行。
+          ## 本次更新（v4.6.3）
+          - **星海画布统一命名**：原「无限画布」在界面、提示、作品标题与说明中统一更名为「星海画布」，与「星海工坊」命名体系一致；历史画布自动兼容，原有画布、作品与模型不受影响。
+          - **界面去同质化**：清理界面中与第三方项目相似的品牌、平台与引擎展示文案，统一为星澜AI 自有表述（星澜引擎 / A 卡引擎 / 官方模型仓库 / 外部高配引擎等），仅保留必要的内部技术标识与真实模型文件名。
+          - **星海画布底部统一面板**：未选节点时收起为胶囊，点击展开可输入提示词并选择图片 / 视频 / 更多模型；点选节点后底部切换为节点编辑并自动回填该节点；点击空白或 Esc 回到新建态。修复新建画布自动选中起始镜头卡时底部面板未自动展开的问题。
+          - **A 卡体验**：星核库在线更新支持检查并展示可更新 / 未下载 / 已安装统计；A 卡模型目录说明改为中性表述，A 卡内核版本在界面统一脱敏显示为短版本号；星舰体检不再显示调试变量与底层可执行路径。
+          - **模型目录与检查更新**：自动发现保留 D:\H3-Models 候选目录；修复自动检查更新开关无法点击切换的问题；在线更新列表与缓存文案同步清理。
           ## 验证
-          - 开发版与正式版安装包均已重新构建并校验（v4.5.3）；正式版 ASAR 包含更新后的 UI，且不包含开发版在线监控页。
-          - UI 布局巡检（开发版最坏情况，9 个导航项）：顶栏 1920/1680/1552/1440/1366/1280/1200 七个宽度全部 PASS；星海工坊页 4 组窗口尺寸 77 个可见交互控件无裁切、无超出画面、无遮挡点不到；配置要求弹窗在窗口内完整显示、列表可滚动。
+          - 真实 N 卡（RTX 3070 Laptop 8GB）全页面与主要流程回归通过：壳层 / 首页 28/28、星海画布 26/26、星核库与技能 12/12、主模型向导 / 合规预审 / 创作 Agent 专项通过。
+          - 模拟 A 卡（RX 7900 XTX 24GB）回归 12/12 通过；N 卡与 A 卡全页面可见文案品牌词扫描 0 命中、无控制台报错。
+          - 全部前端 / 后端脚本语法检查通过；正式版安装包校验与更新清单一致。
           - 本版本仅包含正式版安装包与更新清单；开发版仅本地构建，不对外开放。
           EOF
-          if gh release view v4.5.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v4.5.3 assets/AI-Setup-4.5.3.exe assets/AI-Setup-4.5.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view v4.6.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v4.6.3 assets/AI-Setup-4.6.3.exe assets/AI-Setup-4.6.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v4.5.3 assets/AI-Setup-4.5.3.exe assets/AI-Setup-4.5.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.3 正式版" --notes-file notes.md --latest
+            gh release create v4.6.3 assets/AI-Setup-4.6.3.exe assets/AI-Setup-4.6.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.6.3 正式版" --notes-file notes.md --latest
           fi
-          gh release edit v4.5.3 --repo "$GITHUB_REPOSITORY" --title "星澜AI v4.5.3 正式版" --notes-file notes.md --latest
+          gh release edit v4.6.3 --repo "$GITHUB_REPOSITORY" --title "星澜AI v4.6.3 正式版" --notes-file notes.md --latest
       - name: Verify release assets and Latest status
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v4.5.3" -o release.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v4.6.3" -o release.json
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" -o latest.json
           python3 - <<'PY'
           import json
           rel = json.load(open('release.json'))
           latest = json.load(open('latest.json'))
-          expected = {'AI-Setup-4.5.3.exe': 90095376, 'AI-Setup-4.5.3.exe.blockmap': 94594, 'latest.yml': 332, 'SHA256SUMS.txt': 366}
+          expected = {'AI-Setup-4.6.3.exe': 90219700, 'AI-Setup-4.6.3.exe.blockmap': 95104, 'latest.yml': 332, 'SHA256SUMS.txt': 366}
           assets = {a['name']: a['size'] for a in rel['assets']}
           print('assets:', assets)
           for name, size in expected.items():
               assert assets.get(name) == size, f'{name} missing or wrong size: {assets.get(name)} != {size}'
           assert not any('piece' in name.lower() for name in assets), assets
-          assert latest.get('tag_name') == 'v4.5.3', latest.get('tag_name')
+          assert latest.get('tag_name') == 'v4.6.3', latest.get('tag_name')
           print('Latest:', latest.get('tag_name'), latest.get('html_url'))
           print('verified release assets')
           PY
