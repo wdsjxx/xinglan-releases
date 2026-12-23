@@ -1,4 +1,4 @@
-name: Publish v4.5.1 release
+name: Publish v4.5.3 release
 on:
   push:
     paths:
@@ -10,49 +10,49 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and verify v4.5.1 assets
+      - name: Download and verify v4.5.3 assets
         run: |
           set -e
           mkdir -p assets
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.5.1.exe "https://aka.doubaocdn.com/s/pH2Dj2zKDK"
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/AI-Setup-4.5.1.exe.blockmap "https://aka.doubaocdn.com/s/CtuoIzU98Y"
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/p3dmWYjGTp"
-          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/79qv2yh8Wi"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 600 -o assets/AI-Setup-4.5.3.exe "https://aka.doubaocdn.com/s/hbHOYncRqJ"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 180 -o assets/AI-Setup-4.5.3.exe.blockmap "https://aka.doubaocdn.com/s/CdnUFUzLEy"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/latest.yml "https://aka.doubaocdn.com/s/KIRBGZ5PjH"
+          curl -fL --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 30 --max-time 120 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/VusV2uDrxS"
           ls -l assets
-          test "$(stat -c%s 'assets/AI-Setup-4.5.1.exe')" = "90071829"
-          test "$(stat -c%s 'assets/AI-Setup-4.5.1.exe.blockmap')" = "94696"
+          test "$(stat -c%s 'assets/AI-Setup-4.5.3.exe')" = "90095376"
+          test "$(stat -c%s 'assets/AI-Setup-4.5.3.exe.blockmap')" = "94594"
           test "$(stat -c%s 'assets/latest.yml')" = "332"
           test "$(stat -c%s 'assets/SHA256SUMS.txt')" = "366"
-          echo "632e9db9d77f82fbdb2c3a6dbc713edc5d38830ad7e3283bcdf9237185c2f6d6  assets/AI-Setup-4.5.1.exe" | sha256sum -c -
-          echo "df545456495ddfd174674f69a1b3faf86c4ab5b40044025291fe618e5693af18  assets/AI-Setup-4.5.1.exe.blockmap" | sha256sum -c -
-          echo "16ffbf581a82821671c9f25e93a140c559a51dc98ea94a1104505895a7c256b7  assets/latest.yml" | sha256sum -c -
-          echo "6e35d33591f9600c8bf6ce98f5d653ed46886773b43314bfd37157b82ac19f3b  assets/SHA256SUMS.txt" | sha256sum -c -
+          echo "eb5054e7ba16a4a9df34baab838aba2ac5d241f94b14c74343a3acae6703570f  assets/AI-Setup-4.5.3.exe" | sha256sum -c -
+          echo "1b1f27f791b9b4267323f11e30bb05f2c7d1966afd9b811d467725afc187ccc0  assets/AI-Setup-4.5.3.exe.blockmap" | sha256sum -c -
+          echo "57018d1084d4dd0b0551cbb77786a7bc7e66b9f425b22da4c63279b677d76470  assets/latest.yml" | sha256sum -c -
+          echo "1317b6f60c80675e4ea2c8cc629e9ee5dc4684d7e5f2a9709feafc32c6c76e0c  assets/SHA256SUMS.txt" | sha256sum -c -
           ls -lh assets
-      - name: Publish GitHub Release v4.5.1
+      - name: Publish GitHub Release v4.5.3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           cat > notes.md <<'EOF'
-          ## 本次更新（v4.5.1）
-          - 模型仓 → 在线更新：tela 引擎支持「一键更新到官方最新版」：约 583MB 官方安装包多连接下载 / 断点续传，SHA-256 校验后解压自检，停止旧引擎并替换 runtime\tela；旧版自动备份，失败自动回滚，异常中断后启动自动恢复。
-          - 引擎更新界面新增实时进度、下载速度、取消下载与继续更新；检测到任务正在生成或排队时会阻止更新，避免中断生成。
-          - 在线检查模型更新：6 个模型仓库改为同时检查，减少串行等待超时；单个仓库失败自动回退旧缓存结果；tela 引擎提示补充安装包大小与校验信息。
-          - 修复创作 Agent 面板右上角关闭按钮 X 点击无反应的问题，同时支持 Esc 关闭。
+          ## 本次更新（v4.5.3）
+          - 星海工坊新增「功能就绪 · 本机能做哪些」：按显卡 / tela 引擎 / 本地模型 / 云端模型实时判断 17 张卡片状态（本机可用 / 云端可用 / 部分可用 / 需配置 / 检测中），点击可看缺什么、怎么补，并可直接跳转「模型仓 → 在线」或「云端模型」。
+          - 未就绪不硬跑：剧情分镜、宫格故事、数字人、人物替换、Viggle AI 重绘等本地专属功能缺模型时，从首页进入先弹出配置说明与兼容性要求；对应页面生成按钮也加了同样检查。
+          - 视频技能离线草案：未配置对话模型时，「生成分镜草案」改用本地规则生成可编辑分镜（按主题/卖点/受众/时长拆分，不编造信息），再确认本地或云端生成；配置对话模型后仍优先用 AI 生成。
+          - 模型仓 → 在线更新：可更新计数与角标计入 tela 引擎；引擎更新按钮改为局部更新不再抖动；取消下载立即响应、保留下载进度并支持继续更新；修复分块下载停滞/取消后无响应。
+          - 兼容性说明：新建短剧/TVC/短视频、模板库、资源库/作品库/模型仓、Viggle 快速修复所有电脑可用；文生音画/首尾帧/参考生成/图片生成/视频技能可本地或云端；剧情分镜/宫格故事/数字人/人物替换/Viggle AI 重绘目前仅本地 NVIDIA 显卡 + 对应模型执行。
           ## 验证
-          - 开发版与正式版安装包均已重新构建并校验（v4.5.1）。
-          - 引擎在线更新已验证：下载/校验/续传复用、替换、失败回滚与启动恢复单元测试通过；隔离开发版实例实测「开始更新 → 取消 → 继续 → 完成」流程与版本刷新，布局无裁切。
-          - 真实在线检查 6 个模型仓库全部返回正常，官方最新 tela 安装包信息获取成功。
+          - 开发版与正式版安装包均已重新构建并校验（v4.5.3）；正式版 ASAR 包含更新后的 UI，且不包含开发版在线监控页。
+          - UI 布局巡检（开发版最坏情况，9 个导航项）：顶栏 1920/1680/1552/1440/1366/1280/1200 七个宽度全部 PASS；星海工坊页 4 组窗口尺寸 77 个可见交互控件无裁切、无超出画面、无遮挡点不到；配置要求弹窗在窗口内完整显示、列表可滚动。
           - 本版本仅包含正式版安装包与更新清单；开发版仅本地构建，不对外开放。
           EOF
-          gh release create v4.5.1 assets/AI-Setup-4.5.1.exe assets/AI-Setup-4.5.1.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.1 正式版" --notes-file notes.md --latest
-          names=$(gh release view v4.5.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          gh release create v4.5.3 assets/AI-Setup-4.5.3.exe assets/AI-Setup-4.5.3.exe.blockmap assets/latest.yml assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --title "星澜AI v4.5.3 正式版" --notes-file notes.md --latest
+          names=$(gh release view v4.5.3 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "=== final assets ==="
           echo "$names"
-          echo "$names" | grep -qx 'AI-Setup-4.5.1.exe'
-          echo "$names" | grep -qx 'AI-Setup-4.5.1.exe.blockmap'
+          echo "$names" | grep -qx 'AI-Setup-4.5.3.exe'
+          echo "$names" | grep -qx 'AI-Setup-4.5.3.exe.blockmap'
           echo "$names" | grep -qx 'latest.yml'
           echo "$names" | grep -qx 'SHA256SUMS.txt'
           ! echo "$names" | grep -q 'piece'
-          gh release view v4.5.1 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
+          gh release view v4.5.3 --repo "$GITHUB_REPOSITORY" --json isLatest,url,tagName --jq '.'
           echo "OK"
