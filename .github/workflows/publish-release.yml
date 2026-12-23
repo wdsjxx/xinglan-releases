@@ -14,10 +14,11 @@ jobs:
         run: |
           set -e
           mkdir -p assets
-          curl -4 -fL --retry 12 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 300 -o assets/AI-Setup-4.6.3.exe "https://aka.doubaocdn.com/s/vxi5RYRX6l"
-          curl -4 -fL --retry 12 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 120 -o assets/AI-Setup-4.6.3.exe.blockmap "https://aka.doubaocdn.com/s/OBk9bI2tfn"
-          curl -4 -fL --retry 12 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 60 -o assets/latest.yml "https://aka.doubaocdn.com/s/cf8rfpjqjo"
-          curl -4 -fL --retry 12 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 60 -o assets/SHA256SUMS.txt "https://aka.doubaocdn.com/s/UELJ9GY3xp"
+          curl -4 -fL --retry 5 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 60 --speed-limit 5000 --max-time 300 -o payload.zip "https://litter.catbox.moe/44up66.zip"
+          unzip -o payload.zip -d assets
+          curl -4 -fL --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 120 -o assets/AI-Setup-4.6.3.exe.blockmap "https://litter.catbox.moe/xz6y9v.blockmap"
+          curl -4 -fL --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 60 -o assets/latest.yml "https://litter.catbox.moe/wxoqkz.yml"
+          curl -4 -fL --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-time 30 --speed-limit 2000 --max-time 60 -o assets/SHA256SUMS.txt "https://litter.catbox.moe/stuvyd.txt"
           ls -l assets
           test "$(stat -c%s 'assets/AI-Setup-4.6.3.exe')" = "90219700"
           test "$(stat -c%s 'assets/AI-Setup-4.6.3.exe.blockmap')" = "95104"
