@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-24",
+  "items": [
+    {
+      "id": "character-sheet",
+      "type": "skill",
+      "name": "角色设定稿",
+      "description": "一张参考照片本地分批生成 4 / 6 / 8 / 9 格角色设定稿并自动拼版，支持暂停、续跑与单格重试。",
+      "tags": ["角色", "设定稿", "参考图", "本地生成"],
+      "author": "星澜AI 官方",
+      "latest": "1.0.0",
+      "versions": [{"version": "1.0.0", "changelog": "首个公开版本", "minApp": "4.7.0", "size": 4450, "permissions": [], "files": [{"path": "SKILL.md", "url": "https://raw.githubusercontent.com/wdsjxx/xinglan-releases/main/extensions/character-sheet/SKILL.md", "size": 4450, "sha256": "35fa1e3f09a6ee82d0137fc48fc2dfdc1c4ec87da8cfdd9314a2ca9297c3925b"}]}]
+    },
+    {
+      "id": "ecommerce-poster",
+      "type": "skill",
+      "name": "电商海报导演",
+      "description": "为商品生成主图与卖点海报方案，并可调用图片生成工具出图；覆盖淘宝、天猫、京东、抖音商城与独立站。",
+      "tags": ["电商", "海报", "主图", "卖点"],
+      "author": "星澜AI 官方",
+      "latest": "1.0.0",
+      "versions": [{"version": "1.0.0", "changelog": "首个公开版本", "minApp": "4.7.0", "size": 2226, "permissions": [], "files": [{"path": "SKILL.md", "url": "https://raw.githubusercontent.com/wdsjxx/xinglan-releases/main/extensions/ecommerce-poster/SKILL.md", "size": 2226, "sha256": "82da7b07e60def439e7b09ecf02f7f74e1e8c6f23252690da802229dd06f4c98"}]}]
+    }
+  ]
+}
